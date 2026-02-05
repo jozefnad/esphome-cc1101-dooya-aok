@@ -1,0 +1,92 @@
+#### Kanál 0
+
+Tlačidlo hore:
+[20:59:55.962][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=1, check=1
+[20:59:56.023][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=1, check=1
+[20:59:56.084][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=1, check=1
+[20:59:56.151][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=1, check=14
+[20:59:56.213][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=1, check=14
+[20:59:56.261][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=1, check=14
+[20:59:56.326][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=1, check=14
+
+Tlačidlo stop:
+[21:01:05.205][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=5, check=5
+[21:01:05.262][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=5, check=5
+[21:01:05.320][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=5, check=5
+
+Tlačidlo dole:
+[21:01:37.534][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=3, check=3
+[21:01:37.605][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=3, check=3
+[21:01:37.673][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=3, check=3
+[21:01:37.714][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=3, check=12
+[21:01:37.774][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=3, check=12
+[21:01:37.847][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=3, check=12
+[21:01:37.895][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=0, button=3, check=12
+
+#### Kanál 1
+Tlačidlo hore:
+[21:04:09.503][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=1, check=1
+[21:04:09.564][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=1, check=1
+[21:04:09.620][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=1, check=1
+[21:04:09.692][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=1, check=14
+[21:04:09.748][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=1, check=14
+[21:04:09.802][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=1, check=14
+[21:04:09.857][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=1, check=14
+
+Tlačidlo stop:
+[21:05:28.078][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=5, check=5
+[21:05:28.140][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=5, check=5
+[21:05:28.195][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=5, check=5
+Tlačidlo dole:
+[21:06:46.581][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=3, check=3
+[21:06:46.637][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=3, check=3
+[21:06:46.710][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=3, check=3
+[21:06:46.767][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=3, check=12
+[21:06:46.822][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=3, check=12
+[21:06:46.875][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=3, check=12
+[21:06:46.930][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=1, button=3, check=12
+
+#### Kanál 2
+Tlačidlo hore:
+[21:07:19.897][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=1, check=1
+[21:07:19.897][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=1, check=1
+[21:07:20.020][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=1, check=1
+[21:07:20.075][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=1, check=14
+[21:07:20.132][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=1, check=14
+[21:07:20.187][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=1, check=14
+[21:07:20.255][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=1, check=14
+Tlačidlo stop:
+[21:07:21.450][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=5, check=5
+[21:07:21.505][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=5, check=5
+[21:07:21.562][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=5, check=5
+[21:07:21.617][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=5, check=5
+Tlačidlo dole:
+[21:07:23.457][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=3, check=3
+[21:07:23.513][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=3, check=3
+[21:07:23.572][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=3, check=3
+[21:07:23.624][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=3, check=12
+[21:07:23.683][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=3, check=12
+[21:07:23.747][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=3, check=12
+[21:07:23.804][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=2, button=3, check=12
+
+#### Kanál 3
+Tlačidlo hore:
+[21:08:36.419][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=1, check=1
+[21:08:36.481][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=1, check=1
+[21:08:36.537][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=1, check=1
+[21:08:36.594][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=1, check=14
+[21:08:36.661][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=1, check=14
+[21:08:36.718][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=1, check=14
+[21:08:36.778][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=1, check=14
+Tlačidlo stop:
+[21:08:38.255][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=5, check=5
+[21:08:38.311][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=5, check=5
+[21:08:38.368][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=5, check=5
+Tlačidlo dole:
+[21:08:40.376][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=3, check=3
+[21:08:40.449][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=3, check=3
+[21:08:40.502][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=3, check=3
+[21:08:40.557][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=3, check=12
+[21:08:40.612][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=3, check=12
+[21:08:40.684][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=3, check=12
+[21:08:40.742][I][remote.dooya:115]: Received Dooya: id=0x00BB6A83, channel=3, button=3, check=12

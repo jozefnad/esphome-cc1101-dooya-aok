@@ -1,0 +1,546 @@
+esphome:
+  name: dooya-pergola
+  friendly_name: Dooya Pergola Controller
+
+  on_boot:
+    priority: -100
+    then:
+      - lambda: |-
+          id(mycc1101).recv();
+
+esp32:
+  board: esp32-c3-devkitm-1
+  framework:
+    type: esp-idf
+
+substitutions:
+  cs:   "7"    # CC1101 CSN -> GPIO7
+  clk:  "4"    # CC1101 SCK -> GPIO4
+  mosi: "6"    # CC1101 MOSI -> GPIO6
+  miso: "5"    # CC1101 MISO -> GPIO5
+  rx:   "3"    # CC1101 GDO0 -> GPIO3 (shared RX/TX)
+  tx:   "3"    # CC1101 GDO0 -> GPIO3 (shared RX/TX)
+  tx_rx_shared: "true"
+
+# --- Networking & basics -----------------------------------------------
+
+# Zapne sledovanie Bluetooth zariadení
+esp32_ble_tracker:
+  scan_parameters:
+    active: true
+
+# Vytvorí most medzi Bluetooth a Home Assistantom
+bluetooth_proxy:
+  active: true
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  
+  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  ap:
+    ssid: "Dooya-Pergola Fallback"
+    password: "tDiHZav6a5rd"
+
+logger:
+  level: INFO  # INFO pre normálnu prevádzku, DEBUG pre diagnostiku
+
+api:
+  encryption:
+    key: "ZMct8b2A0jUrXy4GBlpQOCXxyibQz3kzr+FQdoDgn6Y="
+
+ota:
+  platform: esphome
+  password: "cf7a7021ccede32c0bef6bd36afe0734"
+  on_begin:
+    - lambda: id(mycc1101).standby();  # vypnutie CC1101 RX počas OTA
+
+captive_portal:
+
+status_led:
+  pin:
+    number: GPIO8
+    inverted: true
+
+# --- RadioLib CC1101 external component ----------------------------------
+
+external_components:
+  - source: github://juanboro/esphome-radiolib-cc1101@main
+    components: [radiolib_cc1101]
+
+# SPI bus pre CC1101
+spi:
+  clk_pin: $clk
+  mosi_pin: $mosi
+  miso_pin: $miso
+
+# --- Remote receiver na CC1101 GDO0 (shared RX/TX) ------------------------
+remote_receiver:
+  - id: rf_receiver
+    idle: 7ms
+    filter: 250us
+    buffer_size: 10kb
+    pin:
+      number: $rx
+      allow_other_uses: true
+      mode:
+        output: false
+        input: true
+        pullup: $tx_rx_shared
+        open_drain: false
+      id: cc1101_gdo0_recv
+
+    dump:
+      - dooya
+      # Odkomentujte nasledujúcu riadku pre získanie RAW dát z ovládača
+      # - raw
+
+# --- Remote transmitter na CC1101 GDO0 (shared RX/TX) ---------------------
+
+remote_transmitter:
+  - id: rf_transmitter
+    pin:
+      number: $tx
+      allow_other_uses: ${tx_rx_shared}
+      mode:
+        output: true
+        input: true
+        pullup: true
+        open_drain: true
+      id: cc1101_gdo0_xmit
+
+    on_transmit:
+      then:
+        - lambda: |-
+            id(mycc1101).xmit();   // prepnutie CC1101 do TX módu
+
+    on_complete:
+      then:
+        - lambda: |-
+            id(mycc1101).recv();   // prepnutie CC1101 do RX módu
+
+    carrier_duty_percent: 100%
+
+# --- RadioLib CC1101 konfigurácia -----------------------------------------
+
+radiolib_cc1101:
+  id: mycc1101
+  cs_pin: $cs
+
+  # použitie GDO0 ako RX pin pre RSSI/flags (rovnaký ako remote_receiver)
+  rx_pin:
+    number: $rx
+    allow_other_uses: true
+
+  # Dooya špecifická konfigurácia - nastaviteľné z HA
+  frequency: 433.9205mhz    # Dooya frekvencia
+  filter: 464khz            # RX filter šírka pásma
+  bitrate: 10               # kbps
+  reg_agcctrl0: 0xb2
+  reg_agcctrl1: 0x00
+  reg_agcctrl2: 0xc7
+
+# --- Dooya RX helper -------------------------------------------------------
+
+binary_sensor:
+  - platform: remote_receiver
+    name: "Dooya Akýkoľvek Paket"
+    internal: false
+    dooya:
+      id: 0x00000000
+      channel: 0
+      button: 0
+      check: 0
+    filters:
+      - delayed_off: 100ms
+  
+  # Detekcia signálov z fyzického ovládača pre synchronizáciu s HA
+  # Kanál 0 - Všetky rolety
+  - platform: remote_receiver
+    name: "Ovládač Všetky - Hore"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 0
+      button: 1
+      check: 1
+    on_press:
+      - cover.open: all_blinds
+  
+  - platform: remote_receiver
+    name: "Ovládač Všetky - Dole"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 0
+      button: 3
+      check: 3
+    on_press:
+      - cover.close: all_blinds
+  
+  - platform: remote_receiver
+    name: "Ovládač Všetky - Stop"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 0
+      button: 5
+      check: 5
+    on_press:
+      - cover.stop: all_blinds
+  
+  # Kanál 1 - Roleta 1
+  - platform: remote_receiver
+    name: "Ovládač Roleta 1 - Hore"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 1
+      button: 1
+      check: 1
+    on_press:
+      - cover.open: blind_1
+  
+  - platform: remote_receiver
+    name: "Ovládač Roleta 1 - Dole"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 1
+      button: 3
+      check: 3
+    on_press:
+      - cover.close: blind_1
+  
+  - platform: remote_receiver
+    name: "Ovládač Roleta 1 - Stop"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 1
+      button: 5
+      check: 5
+    on_press:
+      - cover.stop: blind_1
+  
+  # Kanál 2 - Roleta 2
+  - platform: remote_receiver
+    name: "Ovládač Roleta 2 - Hore"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 2
+      button: 1
+      check: 1
+    on_press:
+      - cover.open: blind_2
+  
+  - platform: remote_receiver
+    name: "Ovládač Roleta 2 - Dole"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 2
+      button: 3
+      check: 3
+    on_press:
+      - cover.close: blind_2
+  
+  - platform: remote_receiver
+    name: "Ovládač Roleta 2 - Stop"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 2
+      button: 5
+      check: 5
+    on_press:
+      - cover.stop: blind_2
+  
+  # Kanál 3 - Roleta 3
+  - platform: remote_receiver
+    name: "Ovládač Roleta 3 - Hore"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 3
+      button: 1
+      check: 1
+    on_press:
+      - cover.open: blind_3
+  
+  - platform: remote_receiver
+    name: "Ovládač Roleta 3 - Dole"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 3
+      button: 3
+      check: 3
+    on_press:
+      - cover.close: blind_3
+  
+  - platform: remote_receiver
+    name: "Ovládač Roleta 3 - Stop"
+    internal: true
+    dooya:
+      id: 0x00BB6A83
+      channel: 3
+      button: 5
+      check: 5
+    on_press:
+      - cover.stop: blind_3
+
+# --- HA Buttons pre Dooya TX cez CC1101 -----------------------------------
+# POZNÁMKA: Musíte nahradiť ID hodnotami z vášho ovládača DC2702!
+# Použite logger level: DEBUG a sledujte logy pri tlačení tlačidiel.
+
+cover:
+  # Všetky rolety (kanál 0)
+  - platform: time_based
+    name: "Všetky Rolety"
+    id: all_blinds
+    has_built_in_endstop: true
+    assumed_state: true
+    open_action:
+      - lambda: |-
+          // Toto dynamicky prepíše čas trvania v milisekundách pred spustením
+          auto duration = id(global_blind_duration) * 1000;
+          id(all_blinds).set_open_duration(duration);
+          id(all_blinds).set_close_duration(duration);
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 0          # Kanál 0 = všetky rolety
+          button: 1           # 1 = hore
+          check: 1
+          repeat:
+            times: 5
+            wait_time: 1ms
+    close_action:
+      - lambda: |-
+          // Toto dynamicky prepíše čas trvania v milisekundách pred spustením
+          auto duration = id(global_blind_duration) * 1000;
+          id(all_blinds).set_open_duration(duration);
+          id(all_blinds).set_close_duration(duration);
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 0
+          button: 3           # 3 = dole
+          check: 3
+          repeat:
+            times: 5
+            wait_time: 1ms
+    stop_action:
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 0
+          button: 5           # 5 = stop
+          check: 5
+          repeat:
+            times: 5
+            wait_time: 1ms
+    open_duration: 45s
+    close_duration: 45s
+
+  # Roleta 1 (kanál 1)
+  - platform: time_based
+    name: "Roleta 1"
+    id: blind_1
+    has_built_in_endstop: true
+    assumed_state: true
+    open_action:
+      - lambda: |-
+          // Toto dynamicky prepíše čas trvania v milisekundách pred spustením
+          auto duration = id(global_blind_duration) * 1000;
+          id(blind_1).set_open_duration(duration);
+          id(blind_1).set_close_duration(duration);
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 1
+          button: 1
+          check: 1
+          repeat:
+            times: 5
+            wait_time: 1ms
+    close_action:
+      - lambda: |-
+          // Toto dynamicky prepíše čas trvania v milisekundách pred spustením
+          auto duration = id(global_blind_duration) * 1000;
+          id(blind_1).set_open_duration(duration);
+          id(blind_1).set_close_duration(duration);
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 1
+          button: 3
+          check: 3
+          repeat:
+            times: 5
+            wait_time: 1ms
+    stop_action:
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 1
+          button: 5
+          check: 5
+          repeat:
+            times: 5
+            wait_time: 1ms
+    open_duration: 45s
+    close_duration: 45s
+
+  # Roleta 2 (kanál 2)
+  - platform: time_based
+    name: "Roleta 2"
+    id: blind_2
+    has_built_in_endstop: true
+    assumed_state: true
+    open_action:
+      - lambda: |-
+          // Toto dynamicky prepíše čas trvania v milisekundách pred spustením
+          auto duration = id(global_blind_duration) * 1000;
+          id(blind_2).set_open_duration(duration);
+          id(blind_2).set_close_duration(duration);
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 2
+          button: 1
+          check: 1
+          repeat:
+            times: 5
+            wait_time: 1ms
+    close_action:
+      - lambda: |-
+          // Toto dynamicky prepíše čas trvania v milisekundách pred spustením
+          auto duration = id(global_blind_duration) * 1000;
+          id(blind_2).set_open_duration(duration);
+          id(blind_2).set_close_duration(duration);
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 2
+          button: 3
+          check: 3
+          repeat:
+            times: 5
+            wait_time: 1ms
+    stop_action:
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 2
+          button: 5
+          check: 5
+          repeat:
+            times: 5
+            wait_time: 1ms
+    open_duration: 45s
+    close_duration: 45s
+
+  # Roleta 3 (kanál 3)
+  - platform: time_based
+    name: "Roleta 3"
+    id: blind_3
+    has_built_in_endstop: true
+    assumed_state: true
+    open_action:
+      - lambda: |-
+          // Toto dynamicky prepíše čas trvania v milisekundách pred spustením
+          auto duration = id(global_blind_duration) * 1000;
+          id(blind_3).set_open_duration(duration);
+          id(blind_3).set_close_duration(duration);
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 3
+          button: 1
+          check: 1
+          repeat:
+            times: 5
+            wait_time: 1ms
+    close_action:
+      - lambda: |-
+          // Toto dynamicky prepíše čas trvania v milisekundách pred spustením
+          auto duration = id(global_blind_duration) * 1000;
+          id(blind_3).set_open_duration(duration);
+          id(blind_3).set_close_duration(duration);
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 3
+          button: 3
+          check: 3
+          repeat:
+            times: 5
+            wait_time: 1ms
+    stop_action:
+      - remote_transmitter.transmit_dooya:
+          transmitter_id: rf_transmitter
+          id: 0x00BB6A83
+          channel: 3
+          button: 5
+          check: 5
+          repeat:
+            times: 5
+            wait_time: 1ms
+    open_duration: 45s
+    close_duration: 45s
+
+
+### --- CC1101 Ovládacie prvky (voliteľné) ---------------------------
+globals:
+  - id: global_blind_duration
+    type: float
+    restore_value: yes
+    initial_value: '45.0'
+
+number:
+  - platform: template
+    name: "Doba chodu roliet"
+    id: blind_duration_setting
+    icon: "mdi:timer-outline"
+    unit_of_measurement: "s"
+    min_value: 5
+    max_value: 120
+    step: 1
+    initial_value: 45
+    restore_value: true
+    optimistic: true
+    mode: box
+    on_value:
+      then:
+        - lambda: 'id(global_blind_duration) = x;'
+  - platform: template
+    id: cc1101_freq_num
+    name: "CC1101 frekvencia"
+    lambda: return id(mycc1101)._freq;
+    set_action: 
+      then:
+        - lambda: |-
+            id(mycc1101)._freq=x;
+            id(mycc1101).setup_direct_mode();
+            id(cc1101_freq_num).update();
+    min_value: 300.0
+    max_value: 928.0
+    step: 0.01
+    unit_of_measurement: MHz
+
+sensor:
+  - platform: template
+    id: cc1101_sensor_rssi
+    name: "CC1101 RSSI"
+    lambda: return id(mycc1101).getRSSI();
+    update_interval: 10s
+    unit_of_measurement: dB
+  - platform: template
+    id: cc1101_sensor_rx_rssi
+    name: "CC1101 Posledný RX RSSI"
+    lambda: return id(mycc1101).last_rx_rssi;
+    update_interval: 10s
+    unit_of_measurement: dB
