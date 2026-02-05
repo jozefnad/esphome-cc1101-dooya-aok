@@ -712,7 +712,7 @@ output:
             lambda: 'return state;'
           then:
             - repeat:
-                count: 1
+                count: 3
                 then:
                   - script.execute:
                       id: transmit_aok
@@ -722,7 +722,7 @@ output:
                   - delay: 15ms
           else:
             - repeat:
-                count: 1
+                count: 3
                 then:
                   - script.execute:
                       id: transmit_aok
